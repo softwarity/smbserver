@@ -310,13 +310,13 @@ the same machine with the same mount options, from the same CI run. Best of
 three, client caches dropped before each.
 
 <!-- bench:start -->
-| Operation | smbserver | Samba 4.19.5-Ubuntu | Ratio |
+| Operation | smbserver | Samba 4.23.6-Ubuntu-4.23.6+dfsg-1ubuntu2.4 | Ratio |
 |---|--:|--:|--:|
-| Create 1000 files of 4 KiB | 1.95 s | 2.40 s | 0.8 |
-| Read 1000 files of 4 KiB | 0.48 s | 0.33 s | 1.5 |
-| List a directory of 5000 files | 0.52 s | 0.79 s | 0.7 |
-| Write 100 MiB | 0.59 s | 0.55 s | 1.1 |
-| Read 100 MiB | 0.43 s | 0.43 s | 1.0 |
+| Create 1000 files of 4 KiB | 3.07 s | 3.48 s | 0.9 |
+| Read 1000 files of 4 KiB | 0.55 s | 0.37 s | 1.5 |
+| List a directory of 5000 files | 1.89 s | 3.99 s | 0.5 |
+| Write 100 MiB | 0.18 s | 0.34 s | 0.5 |
+| Read 100 MiB | 0.15 s | 0.37 s | 0.4 |
 <!-- bench:end -->
 
 ## Tests
