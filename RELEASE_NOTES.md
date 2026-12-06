@@ -2,6 +2,10 @@
 
 ## NEXT RELEASE
 
+---
+
+## 0.1.2
+
 ### Directories that hold other mounts
 
 - **A served directory may contain other filesystems.** Each file keeps an
