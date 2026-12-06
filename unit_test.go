@@ -432,3 +432,19 @@ func TestLockOverlap(t *testing.T) {
 		}
 	}
 }
+
+// Two filesystems under one share number their files alike; the id a client
+// is given must still tell them apart, and leave the root's own inodes as is.
+func TestWireIDSpansDevices(t *testing.T) {
+	s := &server{rootDev: 7}
+	if got := s.wireID(7, 42); got != 42 {
+		t.Fatalf("a file of the root's filesystem: id %d, want its inode 42", got)
+	}
+	a, b := s.wireID(8, 1), s.wireID(9, 1)
+	if a == b || a == 1 || b == 1 {
+		t.Fatalf("inode 1 of two other filesystems: ids %d and %d, want distinct and not 1", a, b)
+	}
+	if s.wireID(8, 1) != a {
+		t.Fatal("the id of a file changed between two calls")
+	}
+}

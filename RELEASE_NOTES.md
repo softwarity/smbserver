@@ -2,6 +2,13 @@
 
 ## NEXT RELEASE
 
+### Directories that hold other mounts
+
+- **A served directory may contain other filesystems.** Each file keeps an
+  identity of its own across all of them, so macOS lists every directory with
+  its own content when the share spans several mounts, such as the volumes of
+  a pod.
+
 ---
 
 ## 0.1.1

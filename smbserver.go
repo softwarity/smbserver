@@ -63,8 +63,10 @@ type server struct {
 	cfg      Config
 	root     *os.Root
 	rootPath string
-	guid     [16]byte
-	start    time.Time
+	// rootDev is the device of the served directory; see wireID.
+	rootDev uint64
+	guid    [16]byte
+	start   time.Time
 
 	nextID atomic.Uint64
 	// oplocks counts the handles under oplock, all files together.
@@ -161,6 +163,11 @@ func newServer(cfg Config) (*server, error) {
 		sessions: make(map[uint64]*session),
 		files:    make(map[fileKey]*sharedFile),
 		streams:  make(map[fileKey]map[string]*memStream),
+	}
+	if fi, err := root.Stat("."); err == nil {
+		if st, ok := sysStat(fi); ok {
+			s.rootDev = st.dev
+		}
 	}
 	rand.Read(s.guid[:])
 	var seed [8]byte

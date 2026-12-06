@@ -50,6 +50,25 @@ func hash64(s string) uint64 {
 	return h.Sum64()
 }
 
+// wireID is the file id a client is given. A client keeps what it knows of a
+// file under that id, for the whole share, and an inode is unique only within
+// its filesystem: a served directory that holds other mounts (a pod's volumes,
+// each a tmpfs numbering from 1) has several files per inode, and macOS then
+// lists one directory with the content of another. Files of the root's own
+// filesystem keep their inode; the others get an id derived from the device
+// and the inode together.
+func (s *server) wireID(dev, ino uint64) uint64 {
+	if dev == s.rootDev {
+		return ino
+	}
+	var b [16]byte
+	le.PutUint64(b[:], dev)
+	le.PutUint64(b[8:], ino)
+	h := fnv.New64a()
+	h.Write(b[:])
+	return h.Sum64()
+}
+
 // info converts a stat result. p is the path of the file relative to the
 // share root; its last element decides the hidden attribute.
 func (s *server) info(fi os.FileInfo, p string) fileInfo {
@@ -59,7 +78,7 @@ func (s *server) info(fi os.FileInfo, p string) fileInfo {
 		nlink: 1,
 	}
 	if st, ok := sysStat(fi); ok {
-		in.dev, in.ino, in.nlink = st.dev, st.ino, st.nlink
+		in.dev, in.ino, in.nlink = st.dev, s.wireID(st.dev, st.ino), st.nlink
 		in.atime, in.ctime, in.btime = st.atime, st.ctime, st.btime
 		in.alloc = st.alloc
 	} else {
